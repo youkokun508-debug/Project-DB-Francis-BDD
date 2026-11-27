@@ -38,6 +38,20 @@ def details_objet(objet) -> str:
 	]
 	for stat, valeur in objet.stats.items():
 		lignes.append(f"{stat} : {valeur:+d}")
+
+	print("______Desc________")
+	print(objet.description)
+	print("______END desc________")
+
+
+
+	for item in lignes:
+		print("______Start________")
+		
+		print(f"{item}")
+		print(type(item))
+		print("______END________")
+
 	return "\n".join(lignes)
 
 
@@ -70,7 +84,7 @@ def VueInventaire(inventaire: List, team: List) -> Callable:
 
 		details = Affichage.create_info_box(
 			titre="Détails",
-			info=create_details_info(index),
+			info=details_objet(inventaire[index]),
 			box_color="magenta",
 			text_color="white"
 
@@ -173,7 +187,7 @@ def VueChoixCible(team: List, perso, ennemis: List) -> Callable:
 
 		details = Affichage.create_info_box(
 			titre="Projection des degats pour la cible",
-			info=str(perso.ProjectDamage(ennemis[index])),
+			info=str(perso.projectdamage(ennemis[index])),
 			box_color="magenta",
 			text_color="white"
 		)

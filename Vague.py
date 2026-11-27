@@ -1,8 +1,8 @@
 import random
 from Enemy import Enemy
 from Entity import Entity
-from player import player
-from equipable import equipable
+from player import Player
+from equipable import Equipable
 from consumable import consumable
 
 class Vague:

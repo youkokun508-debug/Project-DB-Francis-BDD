@@ -3,7 +3,7 @@
 Les données sont écrites en dur, MongoDB n'est pas nécessaire.
 """
 from affichage import Affichage
-from game import Character, Consumable, Enemy, Equipable
+from game import Character, consumable, Enemy, Equipable
 from model import CharacterSaveDB, MonsterSaveDB, SaveDB, ScoreDB
 from vues import (
 	VueChargerSauvegarde,
@@ -20,24 +20,24 @@ from vues import (
 )
 
 # ===== Objets =====
-potion = Consumable(
+potion = consumable(
 	name="Potion de soin", description="Restaure 50 PV",
 	drop_rate=0.7, rarity="commune", item_type="consommable", stats={"hp": 50})
-elixir = Consumable(
+elixir = consumable(
 	name="Élixir de force", description="Augmente l'attaque de 10",
 	drop_rate=0.25, rarity="rare", item_type="consommable", stats={"attack": 10})
 epee = Equipable(
 	name="Épée en fer rouillée", description="Une vieille épée",
-	drop_rate=0.7, rarity="commune", item_type="arme", stats={"attack": 5})
+	droprate=0.7, rarity="commune", item_type="arme", stats={"attack": 5})
 bouclier = Equipable(
 	name="Bouclier en bois", description="Mieux que rien",
-	drop_rate=0.7, rarity="commune", item_type="armure", stats={"defense": 3})
+	droprate=0.7, rarity="commune", item_type="armure", stats={"defense": 3})
 anneau = Equipable(
 	name="Anneau magique", description="Il brille dans le noir",
-	drop_rate=0.25, rarity="rare", item_type="accessoire", stats={"attack": 10, "defense": 5})
+	droprate=0.25, rarity="rare", item_type="accessoire", stats={"attack": 10, "defense": 5})
 excalibur = Equipable(
 	name="Excalibur", description="L'épée des rois",
-	drop_rate=0.01, rarity="légendaire", item_type="arme", stats={"attack": 150, "defense": -50})
+	droprate=0.01, rarity="légendaire", item_type="arme", stats={"attack": 150, "defense": -50})
 
 inventaire = [potion, elixir, anneau, excalibur]
 
@@ -57,11 +57,11 @@ personnages_disponibles = [
 
 # ===== Ennemis =====
 goblin = Enemy(name="Goblin", hp=50, max_hp=50, attack=10, defense=5,
-               dropables=[potion, epee])
+               dropable=[potion, epee])
 orc = Enemy(name="Orc", hp=120, max_hp=120, attack=20, defense=8,
-            dropables=[epee, bouclier])
+            dropable=[epee, bouclier])
 golem = Enemy(name="Golem", hp=250, max_hp=250, attack=30, defense=25,
-              dropables=[anneau])
+              dropable=[anneau])
 ennemis = [goblin, orc, golem]
 
 # ===== Scores et sauvegardes =====
@@ -93,7 +93,7 @@ sauvegardes = [
 ]
 
 evenement = (
-	f"{guerrier.name} inflige {guerrier.ProjectDamage(goblin)} dégâts à {goblin.name}\n"
+	f"{guerrier.name} inflige {guerrier.projectdamage(goblin)} dégâts à {goblin.name}\n"
 	f"{orc.name} attaque {mage.name}"
 )
 

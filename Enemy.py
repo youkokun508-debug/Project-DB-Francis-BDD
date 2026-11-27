@@ -4,14 +4,16 @@ from typing import List
 import random
 
 class Enemy(Entity):
-    def __init__(self, name: str, hp: int, defense: int, attack: int, dropable: List["Item"]):
+    def __init__(self, name: str, hp: int, max_hp, defense: int, attack: int, dropable: List["Item"]):
         super().__init__(name, hp, defense, attack)
+        self.max_hp = max_hp
         self.dropable = dropable
 
     def __dict__(self):
         return {
             "name": self.name,
             "hp": self.hp,
+            "max_hp": self.max_hp,
             "defense": self.defense,
             "attack": self.attack,
             "dropable": [item.name for item in self.dropable]

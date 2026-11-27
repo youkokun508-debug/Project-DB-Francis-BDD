@@ -1,7 +1,10 @@
 from player import Player
 from Vague import Vague
-import Enemy
-import equipable
+from Enemy import Enemy
+from equipable import Equipable
+from Character import Character
+from consumable import consumable
+
 
 
 class Game:

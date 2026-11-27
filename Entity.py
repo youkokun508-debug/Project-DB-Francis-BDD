@@ -1,6 +1,6 @@
 
 class Entity:
-    def __init__(self, name: str, hp: int, defense: int, attack: int, max_hp: int = None):
+    def __init__(self, name: str, hp: int, defense: int, attack: int, max_hp: int = None,):
         self.name = name
         self.hp = hp
         self.max_hp = max_hp if max_hp is not None else hp
@@ -40,10 +40,7 @@ class Entity:
             self.hp = self.max_hp
 
     def attack(self, target: "Entity"):
-        damage = self.attack_base - target.defense_base
-        if damage < 0:
-            damage = 0
-        target.take_damage(damage)
+        return self.attack_base
 
     def play_turn(self, target: "Entity"):
         return self.attack(target)

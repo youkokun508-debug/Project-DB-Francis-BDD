@@ -3,14 +3,22 @@ from Item import Item
 from typing import List
 
 class Character(Entity):
-    def __init__(self, name: str, hp: int, defense: int, attack: int, equipement: List[Item]):
-        super().__init__(name, hp, defense, attack)
-        self.equipement = equipement
+    def __init__(self, name: str, hp: int, max_hp, stats: dict = None, equipement: List[Item] = None, attack: int = None, defense: int = None):
+        stats = stats or {}
+        super().__init__(
+            name,
+            hp,
+            stats.get("defense", defense),
+            stats.get("attack", attack),
+        )
+        self.max_hp = max_hp
+        self.equipement = equipement if equipement is not None else []
 
     def __dict__(self):
         return {
             "name": self.name,
             "hp": self.hp,
+            "max_hp": self.max_hp,
             "defense": self.defense,
             "attack": self.attack,
             "equipement": [item.name for item in self.equipement]
@@ -19,18 +27,16 @@ class Character(Entity):
     def list_equipement(self):
         return [item.name for item in self.equipement]
     
-    @property
-    def attack(self):
-        total_attack = super().attack
+    def attack(self, target: "Entity"):
+        total_attack = super().attack(target)
         for item in self.equipement:
-            total_attack += item.attack_bonus
+            total_attack += item.stats.get("attack",0)
         return total_attack
 
-    @property
     def defense(self):
-        total_defense = super().defense
+        total_defense = super().defense()
         for item in self.equipement:
-            total_defense += item.defense_bonus
+            total_defense += item.stats.get("defence",0)
         return total_defense
     
 
@@ -54,10 +60,8 @@ class Character(Entity):
         return self.equipement
 
     def projectdamage(self, target: "Entity") -> int:
-        damage = self.attack - target.defense
-        if damage < 0:
-            damage = 0
-        return damage
+        damage = self.attack(target)
+        return max(0, damage)
 
     def Playturn(self, target: "Entity"):
         return self.attack(target)

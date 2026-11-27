@@ -1,27 +1,23 @@
 class Item:
-    def __init__(self, name: str,item_type: str, description: str, droprate: int, rarity: str, attack_bonus: int, defense_bonus: int):
+    def __init__(self, name: str, item_type: str, description: str, drop_rate: int, rarity: str, stats : dict[str,int]):
         self.name = name
         self.item_type = item_type
         self.description = description
-        self.droprate = droprate
+        self.drop_rate = drop_rate
         self.rarity = rarity
-        self.attack_bonus = attack_bonus
-        self.defense_bonus = defense_bonus
-
+        self.stats = stats
     def __dict__(self):
         return {
             "name": self.name,
             "item_type": self.item_type,
             "description": self.description,
-            "droprate": self.droprate,
+            "drop_rate": self.drop_rate,
             "rarity": self.rarity,
-            "attack_bonus": self.attack_bonus,
-            "defense_bonus": self.defense_bonus
+            "stats": self.stats
         }
 
     def __str__(self):
         return (
             f"{self.name} ({self.rarity} {self.item_type}) - {self.description} "
-            f"[drop rate: {self.droprate}, attack bonus: {self.attack_bonus}, "
-            f"defense bonus: {self.defense_bonus}]"
+            f"[drop rate: {self.drop_rate}, stats: {self.stats}]"
         )
