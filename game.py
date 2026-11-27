@@ -29,12 +29,19 @@ class Game:
         self.player.inventory = [equipable(**item) for item in gestionnaire['inventaire']]
 
     def lancer_jeu(self, db):
-        #lancer le jeu sans sauvegarde
-        player = Player("Player1", 100, 10, 20)
-        vague = Vague("Vague1", [], 1)
-        mongo_client = db
-        game = Game(player, mongo_client, vague)
-        return game
+        joueur = self.joueur.create_joueur()
+        
+        while True:
+            self.player.createteam()
+            waves = self.vague.lancer_vague()
+            joueur.vague = self.vague.vague_actuelle()
+            afficher_score(joueur)
+            afficher_leaderboard_joueur(db, joueur.to_db_score())
+            if not replay():
+                break
+        enregistrer_score(db, joueur.to_db_score())
+        
+        
 
     def ShowLeaderboard(self):
         leaderboard = self.mongo_client.get_leaderboard()
