@@ -36,7 +36,7 @@ class CharacterDB:
 
     @classmethod
     def find_by_name(cls, db, name: str) -> Optional["CharacterDB"]:
-        result = db["characters"].find_one({"name": name})
+        result = db.execute("SELECT name, hp, defense, attack FROM characters WHERE name = ?", (name,)).fetchone()
         return cls.from_dict(result) if result else None
 
     @classmethod
