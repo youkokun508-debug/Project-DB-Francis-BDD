@@ -4,10 +4,9 @@ from rich.columns import Columns
 from rich.layout import Layout
 from typing import Callable
 from affichage import Affichage
-from model import SaveDB, ScoreDB
 
 
-OPTIONS_TOUR = ["Attaquer", "Utiliser un objet", "Passer"]
+OPTIONS_TOUR = ["Attaquer", "Utiliser un objet", "Passer", "Sauvegarder et quitter"]
 OPTIONS_ECRAN_TITRE = ["Nouvelle Partie",
                        "Charger Partie", "Leaderboard", "Quitter"]
 OPTIONS_GAME_OVER = ["Retour à l'écran titre", "Quitter"]
@@ -32,31 +31,17 @@ def create_columns(cols) -> Layout:
 def details_objet(objet) -> str:
 	lignes = [
 		objet.name,
-		objet.description,
 		f"Type : {objet.item_type}",
 		f"Rareté : {objet.rarity}",
 	]
 	for stat, valeur in objet.stats.items():
 		lignes.append(f"{stat} : {valeur:+d}")
-
-	print("______Desc________")
-	print(objet.description)
-	print("______END desc________")
-
-
-
-	for item in lignes:
-		print("______Start________")
-		
-		print(f"{item}")
-		print(type(item))
-		print("______END________")
-
 	return "\n".join(lignes)
 
 
 def details_sauvegarde(sauvegarde) -> str:
-	lignes = [f"Joueur : {sauvegarde.player_name}", f"Score : {sauvegarde.score}"]
+	lignes = [f"Joueur : {sauvegarde.player_name}", f"Score : {sauvegarde.score}",
+	          f"Vague : {sauvegarde.vague_actuelle}"]
 	lignes += ["", "Équipe"]
 	lignes += [f"{perso.name} - PV {perso.hp}" for perso in sauvegarde.equipe]
 	lignes += ["", "Monstres"]
@@ -84,7 +69,7 @@ def VueInventaire(inventaire: List, team: List) -> Callable:
 
 		details = Affichage.create_info_box(
 			titre="Détails",
-			info=details_objet(inventaire[index]),
+			info=create_details_info(index),
 			box_color="magenta",
 			text_color="white"
 
@@ -187,7 +172,7 @@ def VueChoixCible(team: List, perso, ennemis: List) -> Callable:
 
 		details = Affichage.create_info_box(
 			titre="Projection des degats pour la cible",
-			info=str(perso.projectdamage(ennemis[index])),
+			info=str(perso.ProjectDamage(ennemis[index])),
 			box_color="magenta",
 			text_color="white"
 		)
