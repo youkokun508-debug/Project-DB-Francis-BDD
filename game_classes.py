@@ -317,8 +317,10 @@ class Vague:
         lap = self.GetDifficulty()
         possible_monsters = VagueDB.get_enemies(self.db, vague, lap)
         # copie : random.choices peut tirer plusieurs fois le même monstre
+        print("aozuidvyfe")
         self.monsters = [copy.deepcopy(monster)
                          for monster in random.choices(possible_monsters, k=3)]
+        print("GG bravo")
         self._rename_duplicates()
 
     def _rename_duplicates(self) -> None:

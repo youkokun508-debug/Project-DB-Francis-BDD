@@ -44,7 +44,7 @@ class CharacterDB:
     def find_all(cls, db) -> List["CharacterDB"]:
         print("cherchage des perso")
         #retourner tous les personnages de la base de donnéesen list 
-        return [cls.from_dict(result) for result in db.execute("SELECT name, HP, DEF, ATT FROM personnage").fetchall()]
+        return [cls.from_dict(result) for result in db.execute("SELECT nom, HP, DEF, ATT FROM personnage").fetchall()]
 
 @dataclass
 class MonsterDB:
@@ -303,13 +303,12 @@ class VagueDB:
 
     @classmethod
     def get_wave(cls, db, vague_bornee: int) -> Dict[str, Any]:
-        wave = db.execute("SELECT start_number, end_number, monsters FROM vagues WHERE start_number <= ? AND end_number >= ?", (vague_bornee, vague_bornee)).fetchone()
+        wave = db.execute("SELECT start_vague, end_vague FROM vague WHERE start_vague <= ? AND end_vague >= ?", (vague_bornee, vague_bornee)).fetchone()
         if wave is None:
             raise ValueError(f"Aucune vague trouvée pour le numéro {vague_bornee}")
         return {
             "start_number": wave[0],
             "end_number": wave[1],
-            "monsters": wave[2]
         }
 
     @classmethod
@@ -317,7 +316,7 @@ class VagueDB:
         wave = cls.get_wave(db, vague_bornee)
         difficulty = Difficulty.get_difficulty(db, lap)
         possible_monsters = [MonsterDB.from_dict(db, mon)
-                             for mon in wave.get("monsters", [])]
+                             for mon in wave.get("monstre", [])]
         return [mon.to_enemy(db, difficulty) for mon in possible_monsters]
 
     @classmethod
@@ -358,10 +357,10 @@ class Difficulty:
 
     @classmethod
     def get_difficulty(cls, db, lap: int) -> "Difficulty":
-        diff_record = db.execute("SELECT lap, health_multiplier, attack_multiplier, defense_multiplier, item_multiplier FROM difficulty WHERE lap = ?", (lap,)).fetchone()
+        diff_record = db.execute("SELECT lap, multi_hp, multi_att, multi_def, multi_drop FROM difficulte WHERE lap = ?", (lap,)).fetchone()
         if diff_record is None:
             # Au-delà du dernier lap défini, on garde la difficulté maximale
-            diff_record = db.execute("SELECT lap, health_multiplier, attack_multiplier, defense_multiplier, item_multiplier FROM difficulty ORDER BY lap DESC LIMIT 1").fetchone()
+            diff_record = db.execute("SELECT lap, multi_hp, multi_att, multi_def, multi_drop FROM difficulte ORDER BY lap DESC LIMIT 1").fetchone()
         if diff_record is None:
             raise ValueError(
                 f"Impossible de trouver la difficulté pour le LAP {lap}")
