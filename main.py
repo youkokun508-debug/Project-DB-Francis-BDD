@@ -5,12 +5,14 @@ from pymongo import MongoClient
 from affichage import Affichage
 from game_classes import Game, Player, Vague
 from vues import OPTIONS_ECRAN_TITRE, VueEcranTitre
-
+sqlite3 = __import__("sqlite3")
 
 def main():
-    # Connexion à la base de données SQLite
-    db_path = os.path.join(os.path.dirname(__file__), "game.db")
-    game = Game(Player("Joueur", 0, [], []), db_path, Vague(1, [], db_path))
+    # Connexion à la base de données sqlite
+    db_path = os.path.join(os.path.dirname(__file__), "db.db")
+    client = sqlite3.connect(db_path)
+    db = client.cursor()
+    game = Game(Player("Joueur", 0, [], []), db, Vague(1, [], db))
 
     try:
         while True:

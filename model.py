@@ -27,22 +27,24 @@ class CharacterDB:
 
     @classmethod
     def from_dict(cls, data: Dict[str, Any]) -> "CharacterDB":
+        print("coucou")
         return cls(
-            name=data["name"],
-            hp=data["hp"],
-            defense=data["defense"],
-            attack=data["attack"]
+            name=data[0],
+            hp=data[1],
+            defense=data[2],
+            attack=data[3]
         )
 
     @classmethod
     def find_by_name(cls, db, name: str) -> Optional["CharacterDB"]:
-        result = db.execute("SELECT name, hp, defense, attack FROM characters WHERE name = ?", (name,)).fetchone()
+        result = db.execute("SELECT name, hp, DEF, ATT FROM characters WHERE name = ?", (name,)).fetchone()
         return cls.from_dict(result) if result else None
 
     @classmethod
     def find_all(cls, db) -> List["CharacterDB"]:
-        return [cls.from_dict(result) for result in db.execute("SELECT name, hp, defense, attack FROM characters").fetchall()]
-
+        print("cherchage des perso")
+        #retourner tous les personnages de la base de donnéesen list 
+        return [cls.from_dict(result) for result in db.execute("SELECT name, HP, DEF, ATT FROM character").fetchall()]
 
 @dataclass
 class MonsterDB:
@@ -74,11 +76,11 @@ class MonsterDB:
 
     @classmethod
     def find_all(cls, db) -> List["MonsterDB"]:
-        return [cls.from_dict(db, result) for result in db.execute("SELECT name, hp, defense, attack, dropable FROM monsters").fetchall()]
+        return [cls.from_dict(db, result) for result in db.execute("SELECT name, HP, DEF, ATT, dropable FROM monster").fetchall()]
 
     @classmethod
     def find_by_name(cls, db, name: str) -> Optional["MonsterDB"]:
-        result = db.execute("SELECT name, hp, defense, attack, dropable FROM monsters WHERE name = ?", (name,)).fetchone()
+        result = db.execute("SELECT name, HP, DEF, ATT, dropable FROM monster WHERE name = ?", (name,)).fetchone()
         return cls.from_dict(db, result) if result else None
 
     def to_enemy(self, db, difficulty: "Difficulty") -> "Enemy":
@@ -321,7 +323,7 @@ class VagueDB:
 
     @classmethod
     def _get_max_wave(cls, db) -> int:
-        max_wave_record = db.execute("SELECT end_number FROM vagues ORDER BY end_number DESC LIMIT 1").fetchone()
+        max_wave_record = db.execute("SELECT end_number FROM wave ORDER BY end_number DESC LIMIT 1").fetchone()
         if max_wave_record is None:
             raise ValueError(
                 "Impossible de déterminer le nombre maximum de vagues")

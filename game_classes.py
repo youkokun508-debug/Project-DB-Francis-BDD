@@ -242,7 +242,7 @@ class Player:
 
     def _get_available_characters(self, db) -> List[Character]:
         result = CharacterDB.find_all(db)
-
+        print(f"est ce que sa marche ? {result}")
         return [Character.FromDTO(data) for data in result]
 
     def GetAliveCharacters(self) -> List[Character]:
@@ -250,12 +250,14 @@ class Player:
 
     def CreateTeam(self, db):
         available_characters = self._get_available_characters(db)
+        print("hellooooooo")
         while not self._is_team_full() and available_characters:
             to_add = self.PickCharacter(available_characters)
             if to_add is None:
                 continue
             self.team.append(to_add)
             available_characters.remove(to_add)
+
 
     def PickCharacter(self, available_characters: List[Character]) -> Optional[Character]:
         index_of_selection = Affichage.display_vue(
