@@ -1,442 +1,316 @@
-CREATE TABLE IF NOT EXISTS "player" (
-	"id" INTEGER NOT NULL,
-	"username" VARCHAR,
-	PRIMARY KEY("id")
+PRAGMA foreign_keys = ON;
+
+CREATE TABLE IF NOT EXISTS joueur (
+	id INTEGER NOT NULL,
+	pseudo VARCHAR(255) NOT NULL UNIQUE,
+	PRIMARY KEY (id)
 );
 
-CREATE TABLE IF NOT EXISTS "character" (
-	"id" INTEGER NOT NULL,
-	"HP" INTEGER,
-	"ATT" INTEGER,
-	"DEF" INTEGER,
-	"name" VARCHAR,
-	PRIMARY KEY("id")
+CREATE TABLE IF NOT EXISTS personnage (
+	id INTEGER NOT NULL,
+	HP INTEGER NOT NULL,
+	ATT INTEGER NOT NULL,
+	DEF INTEGER NOT NULL,
+	nom VARCHAR(255) NOT NULL UNIQUE,
+	PRIMARY KEY (id)
 );
 
-CREATE TABLE IF NOT EXISTS "difficulty" (
-	"id" INTEGER NOT NULL,
-	"round" INTEGER,
-	"multi_hp" INTEGER,
-	"multi_att" INTEGER,
-	"multi_def" INTEGER,
-	"multi_drop" INTEGER,
-	PRIMARY KEY("id")
+CREATE TABLE IF NOT EXISTS monstre (
+	id INTEGER NOT NULL,
+	HP INTEGER NOT NULL,
+	ATT INTEGER NOT NULL,
+	DEF INTEGER NOT NULL,
+	nom VARCHAR(255) NOT NULL UNIQUE,
+	PRIMARY KEY (id)
 );
 
-CREATE TABLE IF NOT EXISTS "rarity" (
-	"id" INTEGER NOT NULL,
-	"name" VARCHAR,
-	"drop_rate" REAL,
-	PRIMARY KEY("id")
+CREATE TABLE IF NOT EXISTS rarete (
+	id INTEGER NOT NULL,
+	nom VARCHAR(255) NOT NULL UNIQUE,
+	drop_rate REAL NOT NULL,
+	PRIMARY KEY (id)
 );
 
-CREATE TABLE IF NOT EXISTS "monster" (
-	"id" INTEGER NOT NULL,
-	"HP" INTEGER,
-	"Att" INTEGER,
-	"DEF" INTEGER,
-	"name" VARCHAR,
-	PRIMARY KEY("id")
+CREATE TABLE IF NOT EXISTS objet (
+	id INTEGER NOT NULL,
+	id_rarete INTEGER NOT NULL,
+	HP INTEGER NOT NULL DEFAULT 0,
+	ATT INTEGER NOT NULL DEFAULT 0,
+	DEF INTEGER NOT NULL DEFAULT 0,
+	nom VARCHAR(255) NOT NULL UNIQUE,
+	type VARCHAR(255) NOT NULL,
+	consumable BOOLEAN NOT NULL,
+	PRIMARY KEY (id),
+	FOREIGN KEY (id_rarete) REFERENCES rarete (id)
 );
 
-CREATE TABLE IF NOT EXISTS "wave" (
-	"id" INTEGER NOT NULL,
-	"wave_number" INTEGER,
-	PRIMARY KEY("id")
+CREATE TABLE IF NOT EXISTS monstre_objet (
+	id INTEGER NOT NULL,
+	id_monstre INTEGER NOT NULL,
+	id_object INTEGER NOT NULL,
+	PRIMARY KEY (id),
+	FOREIGN KEY (id_monstre) REFERENCES monstre (id),
+	FOREIGN KEY (id_object) REFERENCES objet (id)
 );
 
-CREATE TABLE IF NOT EXISTS "wave_monster" (
-	"id" INTEGER NOT NULL,
-	"monster_id" INTEGER,
-	"wave_id" INTEGER,
-	PRIMARY KEY("id"),
-	FOREIGN KEY("monster_id") REFERENCES "monster"("id")
-	ON UPDATE NO ACTION ON DELETE NO ACTION,
-	FOREIGN KEY("wave_id") REFERENCES "wave"("id")
-	ON UPDATE NO ACTION ON DELETE NO ACTION
+CREATE TABLE IF NOT EXISTS vague (
+	id INTEGER NOT NULL,
+	start_vague INTEGER NOT NULL,
+	end_vague INTEGER NOT NULL,
+	PRIMARY KEY (id)
 );
 
-CREATE TABLE IF NOT EXISTS "item" (
-	"id" INTEGER NOT NULL,
-	"rarity_id" INTEGER,
-	"monster_id" INTEGER,
-	"HP" INTEGER,
-	"ATT" INTEGER,
-	"DEF" INTEGER,
-	"name" VARCHAR,
-	"type" VARCHAR,
-	"consumable" BOOLEAN,
-	PRIMARY KEY("id"),
-	FOREIGN KEY("rarity_id") REFERENCES "rarity"("id")
-	ON UPDATE NO ACTION ON DELETE NO ACTION,
-	FOREIGN KEY("monster_id") REFERENCES "monster"("id")
-	ON UPDATE NO ACTION ON DELETE NO ACTION
+CREATE TABLE IF NOT EXISTS vague_monstre (
+	id INTEGER NOT NULL,
+	id_monstre INTEGER NOT NULL,
+	id_vague INTEGER NOT NULL,
+	PRIMARY KEY (id),
+	FOREIGN KEY (id_monstre) REFERENCES monstre (id),
+	FOREIGN KEY (id_vague) REFERENCES vague (id)
 );
 
-CREATE TABLE IF NOT EXISTS "savegame" (
-	"id" INTEGER NOT NULL,
-	"score" INTEGER,
-	"player_id" INTEGER,
-	"current_wave" INTEGER,
-	PRIMARY KEY("id"),
-	FOREIGN KEY("player_id") REFERENCES "player"("id")
-	ON UPDATE NO ACTION ON DELETE NO ACTION
+CREATE TABLE IF NOT EXISTS difficulte (
+	id INTEGER NOT NULL,
+	lap INTEGER NOT NULL UNIQUE,
+	multi_hp REAL NOT NULL,
+	multi_att REAL NOT NULL,
+	multi_def REAL NOT NULL,
+	multi_drop REAL NOT NULL,
+	PRIMARY KEY (id)
 );
 
-CREATE TABLE IF NOT EXISTS "team" (
-	"id" INTEGER NOT NULL,
-	"character_id" INTEGER,
-	"savegame_id" INTEGER,
-	"current_hp" INTEGER,
-	PRIMARY KEY("id"),
-	FOREIGN KEY("character_id") REFERENCES "character"("id")
-	ON UPDATE NO ACTION ON DELETE NO ACTION,
-	FOREIGN KEY("savegame_id") REFERENCES "savegame"("id")
-	ON UPDATE NO ACTION ON DELETE NO ACTION
+CREATE TABLE IF NOT EXISTS score (
+	id INTEGER NOT NULL,
+	valeur INTEGER NOT NULL,
+	id_joueur INTEGER NOT NULL,
+	PRIMARY KEY (id),
+	FOREIGN KEY (id_joueur) REFERENCES joueur (id)
 );
 
-CREATE TABLE IF NOT EXISTS "inventory" (
-	"id" INTEGER NOT NULL,
-	"item_id" INTEGER,
-	"savegame_id" INTEGER,
-	PRIMARY KEY("id"),
-	FOREIGN KEY("item_id") REFERENCES "item"("id")
-	ON UPDATE NO ACTION ON DELETE NO ACTION,
-	FOREIGN KEY("savegame_id") REFERENCES "savegame"("id")
-	ON UPDATE NO ACTION ON DELETE NO ACTION
+CREATE TABLE IF NOT EXISTS save (
+	id INTEGER NOT NULL,
+	score INTEGER NOT NULL DEFAULT 0,
+	id_joueur INTEGER NOT NULL,
+	vague_actuel INTEGER NOT NULL DEFAULT 1,
+	PRIMARY KEY (id),
+	FOREIGN KEY (id_joueur) REFERENCES joueur (id)
 );
 
-CREATE TABLE IF NOT EXISTS "monster_in_wave" (
-	"id" INTEGER NOT NULL,
-	"wave_id" INTEGER,
-	"savegame_id" INTEGER,
-	"current_hp" INTEGER,
-	"monster_id" INTEGER,
-	PRIMARY KEY("id"),
-	FOREIGN KEY("savegame_id") REFERENCES "savegame"("id")
-	ON UPDATE NO ACTION ON DELETE NO ACTION,
-	FOREIGN KEY("wave_id") REFERENCES "wave"("id")
-	ON UPDATE NO ACTION ON DELETE NO ACTION,
-	FOREIGN KEY("monster_id") REFERENCES "monster"("id")
-	ON UPDATE NO ACTION ON DELETE NO ACTION
+CREATE TABLE IF NOT EXISTS team (
+	id INTEGER NOT NULL,
+	id_personnage INTEGER NOT NULL,
+	id_save INTEGER NOT NULL,
+	hp_actuel INTEGER NOT NULL,
+	PRIMARY KEY (id),
+	FOREIGN KEY (id_personnage) REFERENCES personnage (id),
+	FOREIGN KEY (id_save) REFERENCES save (id)
 );
 
-CREATE TABLE IF NOT EXISTS "equipment" (
-	"id" INTEGER NOT NULL,
-	"savegame_id" INTEGER,
-	"character_id" INTEGER,
-	"item_id" INTEGER,
-	PRIMARY KEY("id"),
-	FOREIGN KEY("savegame_id") REFERENCES "savegame"("id")
-	ON UPDATE NO ACTION ON DELETE NO ACTION,
-	FOREIGN KEY("character_id") REFERENCES "character"("id")
-	ON UPDATE NO ACTION ON DELETE NO ACTION,
-	FOREIGN KEY("item_id") REFERENCES "item"("id")
-	ON UPDATE NO ACTION ON DELETE NO ACTION
+CREATE TABLE IF NOT EXISTS inventaire (
+	id INTEGER NOT NULL,
+	id_object INTEGER NOT NULL,
+	id_save INTEGER NOT NULL,
+	PRIMARY KEY (id),
+	FOREIGN KEY (id_object) REFERENCES objet (id),
+	FOREIGN KEY (id_save) REFERENCES save (id)
 );
 
-CREATE TABLE IF NOT EXISTS "difficulty" (
-	"id" INTEGER NOT NULL,
-	"round" INTEGER,
-	"multi_hp" INTEGER,
-	"multi_att" INTEGER,
-	"multi_def" INTEGER,
-	"multi_drop" INTEGER,
-	PRIMARY KEY("id")
+CREATE TABLE IF NOT EXISTS equipement (
+	id INTEGER NOT NULL,
+	id_save INTEGER NOT NULL,
+	id_personnage INTEGER NOT NULL,
+	id_object INTEGER NOT NULL,
+	PRIMARY KEY (id),
+	FOREIGN KEY (id_save) REFERENCES save (id),
+	FOREIGN KEY (id_personnage) REFERENCES personnage (id),
+	FOREIGN KEY (id_object) REFERENCES objet (id)
 );
 
-INSERT OR IGNORE INTO "player" ("id", "username") VALUES
-	(1, 'Astra'),
-	(2, 'Nova'),
-	(3, 'Orion');
+CREATE TABLE IF NOT EXISTS monstre_vivant_vague (
+	id INTEGER NOT NULL,
+	id_vague INTEGER NOT NULL,
+	id_save INTEGER NOT NULL,
+	hp_actuel INTEGER NOT NULL,
+	id_monstre INTEGER NOT NULL,
+	PRIMARY KEY (id),
+	FOREIGN KEY (id_vague) REFERENCES vague (id),
+	FOREIGN KEY (id_save) REFERENCES save (id),
+	FOREIGN KEY (id_monstre) REFERENCES monstre (id)
+);
 
-INSERT OR IGNORE INTO "character" ("id", "HP", "ATT", "DEF", "name") VALUES
-	(1, 120, 18, 12, 'Knight'),
-	(2, 90, 24, 8, 'Mage'),
-	(3, 105, 20, 10, 'Archer');
+INSERT INTO joueur (id, pseudo) VALUES
+	(1, 'Player1'),
+	(2, 'Player2'),
+	(3, 'Player3');
 
-INSERT OR IGNORE INTO "difficulty" ("id", "round", "multi_hp", "multi_att", "multi_def", "multi_drop") VALUES
-	(1, 1, 1, 1, 1, 1),
-	(2, 5, 2, 2, 2, 1),
-	(3, 10, 3, 3, 3, 2);
+INSERT INTO personnage (id, HP, ATT, DEF, nom) VALUES
+	(1, 100, 15, 10, 'Guerrier'),
+	(2, 80, 20, 5, 'Mage'),
+	(3, 90, 18, 7, 'Archer'),
+	(4, 85, 22, 8, 'Voleur'),
+	(5, 110, 14, 12, 'Paladin'),
+	(6, 70, 25, 3, 'Sorcier'),
+	(7, 120, 17, 15, 'Chevalier'),
+	(8, 95, 19, 9, 'Moine'),
+	(9, 105, 23, 6, 'Berserker'),
+	(10, 100, 16, 11, 'Chasseur'),
+	(11, 90, 18, 8, 'Druide'),
+	(12, 75, 24, 4, 'Nécromancien'),
+	(13, 85, 15, 6, 'Barde'),
+	(14, 100, 21, 10, 'Samouraï'),
+	(15, 115, 16, 14, 'Templier');
 
-INSERT OR IGNORE INTO "rarity" ("id", "name", "drop_rate") VALUES
-	(1, 'Common', 0.60),
-	(2, 'Rare', 0.25),
-	(3, 'Epic', 0.10),
-	(4, 'Legendary', 0.05);
+INSERT INTO monstre (id, HP, ATT, DEF, nom) VALUES
+	(1, 50, 10, 5, 'Goblin'),
+	(2, 120, 20, 8, 'Orc'),
+	(3, 300, 35, 20, 'Dragon'),
+	(4, 70, 12, 6, 'Zombie'),
+	(5, 200, 25, 15, 'Troll'),
+	(6, 100, 18, 10, 'Spectre'),
+	(7, 250, 30, 25, 'Golem'),
+	(8, 150, 22, 12, 'Vampire'),
+	(9, 180, 28, 18, 'Loup-Garou'),
+	(10, 90, 15, 7, 'Squelette'),
+	(11, 80, 14, 6, 'Araignée géante'),
+	(12, 220, 27, 16, 'Minotaure'),
+	(13, 200, 32, 14, 'Liche'),
+	(14, 280, 33, 19, 'Hydre'),
+	(15, 160, 20, 22, 'Gargouille');
 
-INSERT OR IGNORE INTO "monster" ("id", "HP", "Att", "DEF", "name") VALUES
-	(1, 80, 12, 6, 'Slime'),
-	(2, 140, 18, 10, 'Goblin'),
-	(3, 260, 28, 16, 'Golem');
+INSERT INTO rarete (id, nom, drop_rate) VALUES
+	(1, 'commune', 0.7),
+	(2, 'rare', 0.25),
+	(3, 'épique', 0.04),
+	(4, 'légendaire', 0.01);
 
-INSERT OR IGNORE INTO "wave" ("id", "wave_number") VALUES
-	(1, 1),
-	(2, 2),
-	(3, 3);
+INSERT INTO objet (id, id_rarete, HP, ATT, DEF, nom, type, consumable) VALUES
+	(1, 1, 50, 0, 0, 'Potion de soin', 'consommable', 1),
+	(2, 1, 0, 5, 0, 'Épée en fer rouillée', 'arme', 0),
+	(3, 1, 0, 0, 3, 'Bouclier en bois', 'armure', 0),
+	(4, 2, 0, 10, 5, 'Anneau magique', 'accessoire', 0),
+	(5, 2, 0, 0, 10, 'Bouclier en acier', 'armure', 0),
+	(6, 2, 0, 12, 0, 'Arc long', 'arme', 0),
+	(7, 3, 0, 20, 0, 'Dague empoisonnée', 'arme', 0),
+	(8, 3, 0, 0, 20, 'Bouclier en mithril', 'armure', 0),
+	(9, 4, 0, 150, -50, 'Excalibur', 'arme', 0),
+	(10, 3, 0, 0, 20, 'Cape d''invisibilité', 'armure', 0),
+	(11, 2, 0, 5, 5, 'Bottes de vitesse', 'armure', 0),
+	(12, 4, 0, 200, -500, 'Lame Vorpaline', 'arme', 0),
+	(13, 2, 150, 0, 0, 'Grande potion de soin', 'consommable', 1),
+	(14, 2, 0, 10, 0, 'Élixir de force', 'consommable', 1),
+	(15, 2, 0, 15, 0, 'Hache de guerre', 'arme', 0),
+	(16, 1, 0, 0, 4, 'Casque en fer', 'armure', 0),
+	(17, 3, 0, 15, 15, 'Amulette du dragon', 'accessoire', 0),
+	(18, 4, 50, 120, 0, 'Bâton de l''archimage', 'arme', 0);
 
-INSERT OR IGNORE INTO "wave_monster" ("id", "monster_id", "wave_id") VALUES
+INSERT INTO monstre_objet (id, id_monstre, id_object) VALUES
 	(1, 1, 1),
-	(2, 2, 2),
-	(3, 3, 3),
-	(4, 1, 2),
-	(5, 2, 3);
+	(2, 1, 2),
+	(3, 2, 2),
+	(4, 2, 3),
+	(5, 3, 3),
+	(6, 3, 9),
+	(7, 3, 12),
+	(8, 4, 1),
+	(9, 4, 3),
+	(10, 5, 2),
+	(11, 5, 5),
+	(12, 6, 4),
+	(13, 6, 10),
+	(14, 7, 5),
+	(15, 7, 8),
+	(16, 8, 6),
+	(17, 8, 7),
+	(18, 9, 7),
+	(19, 9, 11),
+	(20, 10, 1),
+	(21, 10, 2),
+	(22, 11, 1),
+	(23, 11, 16),
+	(24, 12, 15),
+	(25, 12, 13),
+	(26, 13, 14),
+	(27, 13, 18),
+	(28, 14, 17),
+	(29, 14, 9),
+	(30, 15, 5),
+	(31, 15, 16);
 
-INSERT OR IGNORE INTO "item" ("id", "rarity_id", "monster_id", "HP", "ATT", "DEF", "name", "type", "consumable") VALUES
-	(1, 1, 1, 20, 0, 0, 'Potion', 'Consumable', 1),
-	(2, 2, 2, 0, 8, 4, 'Goblin Blade', 'Weapon', 0),
-	(3, 3, 3, 30, 0, 12, 'Stone Shield', 'Armor', 0),
-	(4, 4, 3, 50, 15, 8, 'Golem Heart', 'Artifact', 0);
+INSERT INTO vague (id, start_vague, end_vague) VALUES
+	(1, 1, 5),
+	(2, 6, 10),
+	(3, 11, 15),
+	(4, 16, 20),
+	(5, 21, 25),
+	(6, 26, 30);
 
-INSERT OR IGNORE INTO "savegame" ("id", "score", "player_id", "current_wave") VALUES
-	(1, 1250, 1, 1),
-	(2, 4800, 2, 2),
-	(3, 920, 3, 1);
-
-INSERT OR IGNORE INTO "team" ("id", "character_id", "savegame_id", "current_hp") VALUES
-	(1, 1, 1, 120),
-	(2, 2, 1, 90),
-	(3, 3, 2, 105),
-	(4, 1, 3, 80);
-
-INSERT OR IGNORE INTO "inventory" ("id", "item_id", "savegame_id") VALUES
+INSERT INTO vague_monstre (id, id_monstre, id_vague) VALUES
 	(1, 1, 1),
 	(2, 2, 1),
-	(3, 3, 2),
-	(4, 1, 3),
-	(5, 4, 2);
+	(3, 4, 2),
+	(4, 10, 2),
+	(5, 5, 3),
+	(6, 6, 3),
+	(7, 7, 4),
+	(8, 8, 4),
+	(9, 9, 5),
+	(10, 3, 6);
 
-INSERT OR IGNORE INTO "equipment" ("id", "savegame_id", "character_id", "item_id") VALUES
+INSERT INTO difficulte (id, lap, multi_hp, multi_att, multi_def, multi_drop) VALUES
+	(1, 1, 1.0, 1.0, 1.0, 1.0),
+	(2, 2, 1.2, 1.1, 1.1, 1.0),
+	(3, 3, 1.5, 1.3, 1.2, 1.0),
+	(4, 4, 1.8, 1.5, 1.35, 1.1),
+	(5, 5, 2.2, 1.8, 1.5, 1.2),
+	(6, 6, 2.7, 2.1, 1.7, 1.3),
+	(7, 7, 3.3, 2.5, 1.9, 1.4),
+	(8, 8, 4.0, 3.0, 2.2, 1.5),
+	(9, 9, 5.0, 3.6, 2.5, 1.6),
+	(10, 10, 6.0, 4.2, 2.8, 1.8);
+
+INSERT INTO score (id, valeur, id_joueur) VALUES
+	(1, 100, 1),
+	(2, 200, 2),
+	(3, 150, 3);
+
+INSERT INTO save (id, score, id_joueur, vague_actuel) VALUES
+	(1, 100, 1, 1),
+	(2, 200, 2, 11),
+	(3, 150, 3, 6);
+
+INSERT INTO team (id, id_personnage, id_save, hp_actuel) VALUES
+	(1, 1, 1, 100),
+	(2, 2, 1, 80),
+	(3, 3, 1, 90),
+	(4, 5, 2, 110),
+	(5, 6, 2, 60),
+	(6, 4, 2, 85),
+	(7, 7, 3, 120),
+	(8, 11, 3, 90);
+
+INSERT INTO inventaire (id, id_object, id_save) VALUES
+	(1, 1, 1),
+	(2, 1, 1),
+	(3, 13, 2),
+	(4, 14, 2),
+	(5, 1, 3);
+
+INSERT INTO equipement (id, id_save, id_personnage, id_object) VALUES
 	(1, 1, 1, 2),
-	(2, 2, 3, 3),
-	(3, 3, 1, 1);
+	(2, 1, 1, 3),
+	(3, 1, 2, 4),
+	(4, 1, 3, 6),
+	(5, 2, 5, 5),
+	(6, 2, 6, 17),
+	(7, 2, 4, 7),
+	(8, 3, 7, 8),
+	(9, 3, 7, 16),
+	(10, 3, 11, 11);
 
-INSERT OR IGNORE INTO "monster_in_wave" ("id", "wave_id", "savegame_id", "current_hp", "monster_id") VALUES
-	(1, 1, 1, 80, 1),
-	(2, 2, 1, 140, 2),
-	(3, 3, 2, 260, 3),
-	(4, 2, 2, 90, 1);
-
--- Additional players
-INSERT OR IGNORE INTO "player" ("id", "username") VALUES
-	(4, 'Luna'),
-	(5, 'Phoenix'),
-	(6, 'Sakura'),
-	(7, 'Titan'),
-	(8, 'Raven'),
-	(9, 'Echo'),
-	(10, 'Shadow'),
-	(11, 'Blaze'),
-	(12, 'Zephyr');
-
--- Additional characters
-INSERT OR IGNORE INTO "character" ("id", "HP", "ATT", "DEF", "name") VALUES
-	(4, 150, 14, 18, 'Paladin'),
-	(5, 85, 28, 7, 'Assassin'),
-	(6, 100, 22, 11, 'Druid'),
-	(7, 130, 16, 16, 'Berserker'),
-	(8, 95, 26, 9, 'Sorcerer'),
-	(9, 110, 19, 14, 'Ranger'),
-	(10, 140, 12, 20, 'Guardian'),
-	(11, 88, 30, 6, 'Ninja'),
-	(12, 115, 21, 13, 'Gladiator');
-
--- Additional difficulty levels
-INSERT OR IGNORE INTO "difficulty" ("id", "round", "multi_hp", "multi_att", "multi_def", "multi_drop") VALUES
-	(4, 15, 4, 4, 4, 3),
-	(5, 20, 5, 5, 5, 3),
-	(6, 25, 6, 6, 6, 4),
-	(7, 30, 8, 8, 8, 5),
-	(8, 40, 10, 10, 10, 6),
-	(9, 50, 12, 12, 12, 8);
-
--- Additional monsters
-INSERT OR IGNORE INTO "monster" ("id", "HP", "Att", "DEF", "name") VALUES
-	(4, 220, 24, 14, 'Orc'),
-	(5, 320, 32, 18, 'Dragon'),
-	(6, 110, 16, 8, 'Skeleton'),
-	(7, 180, 22, 12, 'Werewolf'),
-	(8, 400, 38, 22, 'Troll'),
-	(9, 150, 20, 10, 'Spider'),
-	(10, 280, 30, 16, 'Minotaur'),
-	(11, 500, 45, 25, 'Demon'),
-	(12, 90, 14, 5, 'Bat'),
-	(13, 350, 35, 20, 'Lich'),
-	(14, 240, 26, 15, 'Vampire'),
-	(15, 600, 50, 30, 'Ancient Dragon');
-
--- Additional waves
-INSERT OR IGNORE INTO "wave" ("id", "wave_number") VALUES
-	(4, 4),
-	(5, 5),
-	(6, 6),
-	(7, 7),
-	(8, 8),
-	(9, 9),
-	(10, 10),
-	(11, 11),
-	(12, 12);
-
--- Monsters assigned to waves
-INSERT OR IGNORE INTO "wave_monster" ("id", "monster_id", "wave_id") VALUES
-	(6, 6, 4),
-	(7, 4, 4),
-	(8, 7, 5),
-	(9, 2, 5),
-	(10, 8, 6),
-	(11, 4, 6),
-	(12, 9, 7),
-	(13, 10, 7),
-	(14, 5, 8),
-	(15, 11, 8),
-	(16, 12, 9),
-	(17, 6, 9),
-	(18, 13, 10),
-	(19, 3, 10),
-	(20, 14, 11),
-	(21, 7, 11),
-	(22, 15, 12),
-	(23, 11, 12),
-	(24, 5, 12),
-	(25, 1, 4),
-	(26, 9, 6),
-	(27, 13, 11),
-	(28, 8, 5);
-
--- Additional items
-INSERT OR IGNORE INTO "item" ("id", "rarity_id", "monster_id", "HP", "ATT", "DEF", "name", "type", "consumable") VALUES
-	(5, 1, 6, 15, 0, 0, 'Minor Potion', 'Consumable', 1),
-	(6, 2, 4, 0, 12, 2, 'Orc Axe', 'Weapon', 0),
-	(7, 3, 5, 0, 18, 10, 'Dragon Scale Armor', 'Armor', 0),
-	(8, 4, 15, 100, 25, 20, 'Dragon Crown', 'Artifact', 0),
-	(9, 2, 7, 20, 10, 0, 'Werewolf Claw', 'Weapon', 0),
-	(10, 3, 10, 40, 0, 18, 'Minotaur Horn', 'Artifact', 0),
-	(11, 1, 9, 25, 0, 0, 'Healing Herb', 'Consumable', 1),
-	(12, 2, 11, 0, 16, 6, 'Demon Edge', 'Weapon', 0),
-	(13, 3, 13, 35, 8, 14, 'Lich Staff', 'Weapon', 0),
-	(14, 4, 14, 60, 20, 12, 'Vampire Fang', 'Artifact', 0),
-	(15, 1, 12, 10, 2, 0, 'Bat Wing', 'Material', 0),
-	(16, 2, 8, 30, 6, 16, 'Troll Belt', 'Armor', 0),
-	(17, 3, 3, 50, 12, 10, 'Golem Gauntlets', 'Armor', 0),
-	(18, 4, 5, 80, 30, 22, 'Flame Gem', 'Artifact', 0);
-
--- Additional savegames
-INSERT OR IGNORE INTO "savegame" ("id", "score", "player_id", "current_wave") VALUES
-	(4, 2100, 4, 3),
-	(5, 7350, 5, 5),
-	(6, 15600, 6, 8),
-	(7, 980, 7, 2),
-	(8, 4200, 8, 4),
-	(9, 11200, 9, 7),
-	(10, 27000, 10, 11),
-	(11, 640, 11, 1),
-	(12, 8900, 12, 6),
-	(13, 34500, 1, 12),
-	(14, 5600, 2, 5),
-	(15, 18000, 3, 9);
-
--- Additional team members
-INSERT OR IGNORE INTO "team" ("id", "character_id", "savegame_id", "current_hp") VALUES
-	(5, 4, 4, 150),
-	(6, 5, 4, 85),
-	(7, 6, 5, 100),
-	(8, 7, 5, 130),
-	(9, 8, 6, 95),
-	(10, 9, 6, 110),
-	(11, 10, 7, 140),
-	(12, 11, 7, 88),
-	(13, 12, 8, 115),
-	(14, 1, 8, 120),
-	(15, 2, 9, 90),
-	(16, 3, 9, 105),
-	(17, 4, 10, 150),
-	(18, 5, 10, 70),
-	(19, 6, 11, 100),
-	(20, 7, 11, 130),
-	(21, 8, 12, 95),
-	(22, 9, 12, 110),
-	(23, 10, 13, 140),
-	(24, 11, 13, 88),
-	(25, 12, 14, 115),
-	(26, 1, 14, 120),
-	(27, 2, 15, 75),
-	(28, 3, 15, 105);
-
--- Additional inventory entries
-INSERT OR IGNORE INTO "inventory" ("id", "item_id", "savegame_id") VALUES
-	(6, 5, 4),
-	(7, 6, 4),
-	(8, 7, 5),
-	(9, 8, 5),
-	(10, 9, 6),
-	(11, 10, 6),
-	(12, 11, 7),
-	(13, 12, 7),
-	(14, 13, 8),
-	(15, 14, 8),
-	(16, 15, 9),
-	(17, 16, 9),
-	(18, 17, 10),
-	(19, 18, 10),
-	(20, 1, 11),
-	(21, 5, 11),
-	(22, 2, 12),
-	(23, 6, 12),
-	(24, 3, 13),
-	(25, 7, 13),
-	(26, 4, 13),
-	(27, 8, 14),
-	(28, 10, 14),
-	(29, 12, 15),
-	(30, 14, 15),
-	(31, 16, 15);
-
--- Additional equipment entries
-INSERT OR IGNORE INTO "equipment" ("id", "savegame_id", "character_id", "item_id") VALUES
-	(4, 4, 4, 6),
-	(5, 4, 5, 12),
-	(6, 5, 6, 7),
-	(7, 5, 7, 9),
-	(8, 6, 8, 13),
-	(9, 6, 9, 10),
-	(10, 7, 10, 16),
-	(11, 7, 11, 15),
-	(12, 8, 12, 17),
-	(13, 8, 1, 2),
-	(14, 9, 2, 13),
-	(15, 9, 3, 3),
-	(16, 10, 4, 8),
-	(17, 10, 5, 12),
-	(18, 11, 6, 5),
-	(19, 12, 8, 18),
-	(20, 13, 10, 8),
-	(21, 14, 12, 7),
-	(22, 15, 2, 14);
-
--- Active monsters in savegame waves
-INSERT OR IGNORE INTO "monster_in_wave" ("id", "wave_id", "savegame_id", "current_hp", "monster_id") VALUES
-	(5, 4, 4, 220, 4),
-	(6, 4, 4, 110, 6),
-	(7, 5, 5, 180, 7),
-	(8, 5, 5, 140, 2),
-	(9, 6, 6, 400, 8),
-	(10, 6, 6, 220, 4),
-	(11, 7, 7, 150, 9),
-	(12, 7, 7, 280, 10),
-	(13, 8, 8, 320, 5),
-	(14, 8, 8, 500, 11),
-	(15, 9, 9, 90, 12),
-	(16, 9, 9, 110, 6),
-	(17, 10, 10, 350, 13),
-	(18, 10, 10, 260, 3),
-	(19, 11, 11, 240, 14),
-	(20, 11, 11, 180, 7),
-	(21, 12, 12, 600, 15),
-	(22, 12, 12, 500, 11),
-	(23, 12, 12, 320, 5),
-	(24, 12, 13, 450, 15),
-	(25, 11, 13, 200, 14),
-	(26, 10, 14, 300, 13),
-	(27, 9, 15, 80, 12),
-	(28, 8, 15, 260, 5);
+INSERT INTO monstre_vivant_vague (id, id_vague, id_save, hp_actuel, id_monstre) VALUES
+	(1, 1, 1, 50, 1),
+	(2, 1, 1, 120, 2),
+	(3, 3, 2, 150, 5),
+	(4, 3, 2, 100, 6),
+	(5, 2, 3, 70, 4),
+	(6, 2, 3, 45, 10);
