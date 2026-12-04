@@ -9,9 +9,9 @@ sqlite3 = __import__("sqlite3")
 
 def main():
     # Connexion à la base de données sqlite
-    db_path = os.path.join(os.path.dirname(__file__), "db.db")
+    db_path = os.path.join(os.path.dirname(__file__), ".db")
     client = sqlite3.connect(db_path)
-    db = client.cursor()
+    db = client
     game = Game(Player("Joueur", 0, [], []), db, Vague(1, [], db))
 
     try:
