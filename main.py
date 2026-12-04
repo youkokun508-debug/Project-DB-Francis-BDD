@@ -8,9 +8,9 @@ from vues import OPTIONS_ECRAN_TITRE, VueEcranTitre
 
 
 def main():
-    client = MongoClient(os.getenv("MONGO_URL"))
-    db = client["game_db"]
-    game = Game(Player("Joueur", 0, [], []), db, Vague(1, [], db))
+    # Connexion à la base de données SQLite
+    db_path = os.path.join(os.path.dirname(__file__), "game.db")
+    game = Game(Player("Joueur", 0, [], []), db_path, Vague(1, [], db_path))
 
     try:
         while True:
