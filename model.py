@@ -27,24 +27,22 @@ class CharacterDB:
 
     @classmethod
     def from_dict(cls, data: Dict[str, Any]) -> "CharacterDB":
-        print("coucou")
         return cls(
-            name=data[0],
-            hp=data[1],
-            defense=data[2],
-            attack=data[3]
+            name=data["name"],
+            hp=data["hp"],
+            defense=data["defense"],
+            attack=data["attack"]
         )
 
     @classmethod
     def find_by_name(cls, db, name: str) -> Optional["CharacterDB"]:
-        result = db.execute("SELECT name, hp, DEF, ATT FROM personnage WHERE name = ?", (name,)).fetchone()
+        result = db["characters"].find_one({"name": name})
         return cls.from_dict(result) if result else None
 
     @classmethod
     def find_all(cls, db) -> List["CharacterDB"]:
-        print("cherchage des perso")
-        #retourner tous les personnages de la base de donnéesen list 
-        return [cls.from_dict(result) for result in db.execute("SELECT nom, HP, DEF, ATT FROM personnage").fetchall()]
+        return [cls.from_dict(result) for result in db["characters"].find()]
+
 
 @dataclass
 class MonsterDB:
@@ -66,20 +64,21 @@ class MonsterDB:
     @classmethod
     def from_dict(cls, db, data: Dict) -> "MonsterDB":
         return cls(
-            name=data["0"],
-            hp=data["1"],
-            defense=data["2"],
-            attack=data["3"],
-            dropable=[Item.get_from_name(db, item_name) for item_name in data.get("4", [])]
+            name=data["name"],
+            hp=data["hp"],
+            defense=data["defense"],
+            attack=data["attack"],
+            dropable=[Item.get_from_name(db, item_name)
+                      for item_name in data.get("dropable", [])]
         )
 
     @classmethod
     def find_all(cls, db) -> List["MonsterDB"]:
-        return [cls.from_dict(db, result) for result in db.execute("SELECT name, HP, DEF, ATT, dropable FROM monstre").fetchall()]
+        return [cls.from_dict(db, result) for result in db["monsters"].find()]
 
     @classmethod
     def find_by_name(cls, db, name: str) -> Optional["MonsterDB"]:
-        result = db.execute("SELECT name, HP, DEF, ATT, dropable FROM monstre WHERE name = ?", (name,)).fetchone()
+        result = db["monsters"].find_one({"name": name})
         return cls.from_dict(db, result) if result else None
 
     def to_enemy(self, db, difficulty: "Difficulty") -> "Enemy":
@@ -111,16 +110,15 @@ class ScoreDB:
 
     @classmethod
     def from_dict(cls, data: Dict[str, Any]) -> "ScoreDB":
-        return cls(player_name=data["0"], score=data["1"])
+        return cls(player_name=data["player_name"], score=data["score"])
 
     @classmethod
     def get_leaderboard(cls, db, limit: int = 10) -> List["ScoreDB"]:
-        results = db.execute("SELECT j.pseudo, score FROM scores s JOIN joueur j ON j.id = s.id_joueur ORDER BY score DESC LIMIT ?", (limit,)).fetchall()
+        results = db["scores"].find().sort("score", -1).limit(limit)
         return [cls.from_dict(result) for result in results]
 
     def save(self, db) -> None:
-        db.execute("INSERT OR REPLACE INTO scores (id_joueur, score) VALUES ((SELECT id FROM joueur WHERE pseudo = ?), ?)", (self.player_name, self.score))
-        db.commit()
+        db["scores"].insert_one(self.__dict__())
 
 
 @dataclass
@@ -139,10 +137,10 @@ class CharacterSaveDB:
     @classmethod
     def from_dict(cls, db, data: Dict[str, Any]) -> "CharacterSaveDB":
         return cls(
-            name=data["0"],
-            hp=data["1"],
+            name=data["name"],
+            hp=data["hp"],
             equipement=[Item.get_from_name(db, item_name)
-                        for item_name in data.get("2", [])]
+                        for item_name in data.get("equipement", [])]
         )
 
 
@@ -159,7 +157,7 @@ class MonsterSaveDB:
 
     @classmethod
     def from_dict(cls, data: Dict[str, Any]) -> "MonsterSaveDB":
-        return cls(name=data["0"], hp=data["1"])
+        return cls(name=data["name"], hp=data["hp"])
 
 
 @dataclass
@@ -184,36 +182,38 @@ class SaveDB:
     @classmethod
     def from_dict(cls, db, data: Dict[str, Any]) -> "SaveDB":
         return cls(
-            player_name=data["0"],
-            score=data.get("1", 0),
-            vague_actuelle=data.get("2", 1),
+            player_name=data["player_name"],
+            score=data.get("score", 0),
+            vague_actuelle=data.get("vague_actuelle", 1),
             equipe=[CharacterSaveDB.from_dict(db, char)
-                    for char in data.get("3", [])],
+                    for char in data.get("equipe", [])],
             monsters=[MonsterSaveDB.from_dict(mon)
-                      for mon in data.get("4", [])],
+                      for mon in data.get("monsters", [])],
             inventaire=[Item.get_from_name(db, item_name)
-                        for item_name in data.get("5", [])]
+                        for item_name in data.get("inventaire", [])]
         )
 
     @classmethod
     def find_all(cls, db) -> List["SaveDB"]:
         return [cls.from_dict(db, result)
-                for result in db.execute("SELECT j.pseudo, s.score, s.vague_actuelle FROM saves s JOIN joueur j ON j.id = s.id_joueur ORDER BY j.pseudo").fetchall()]
+                for result in db["saves"].find().sort("player_name", 1)]
 
     @classmethod
     def find_by_player(cls, db, player_name: str) -> Optional["SaveDB"]:
-        result = db.execute("SELECT j.pseudo, s.score, s.vague_actuelle FROM saves s JOIN joueur j ON j.id = s.id_joueur WHERE j.pseudo = ?", (player_name,)).fetchone()
+        result = db["saves"].find_one({"player_name": player_name})
         return cls.from_dict(db, result) if result else None
 
     def save(self, db) -> None:
         # Une seule sauvegarde par joueur : on écrase l'ancienne
-        db.execute("INSERT OR REPLACE INTO saves (id_joueur, score, vague_actuelle) VALUES ((SELECT id FROM joueur WHERE pseudo = ?), ?, ?)", (self.player_name, self.score, self.vague_actuelle))
-        db.commit()
+        db["saves"].replace_one(
+            {"player_name": self.player_name},
+            self.__dict__(),
+            upsert=True
+        )
 
     @classmethod
     def delete(cls, db, player_name: str) -> None:
-        db.execute("DELETE FROM saves WHERE id_joueur = (SELECT id FROM joueur WHERE pseudo = ?)", (player_name,))
-        db.commit()
+        db["saves"].delete_one({"player_name": player_name})
 
 
 @dataclass
@@ -236,32 +236,26 @@ class Item:
     @classmethod
     def from_dict(cls, data: Dict[str, Any]) -> "Item":
         return cls(
-            name=data["0"],
-            item_type=data["1"],
-            rarity=data["2"],
-            effect=data["3"],
-            consumable=data["4"]
+            name=data["name"],
+            item_type=data["item_type"],
+            rarity=data["rarity"],
+            effect=data["effect"],
+            consumable=data["consumable"]
         )
 
     @classmethod
     def get_drop_rate(cls, db, rarity: str) -> float:
-        rarity_record = db.execute("SELECT drop_rate FROM rarete WHERE name = ?", (rarity,)).fetchone()
+        rarity_record = db["rarities"].find_one({"name": rarity})
         if rarity_record is None:
             raise ValueError(f"Rareté inconnue : {rarity}")
-        return float(rarity_record[0])
+        return float(rarity_record.get("drop_rate", 0))
 
     @classmethod
     def get_from_name(cls, db, name: str) -> "Item":
-        item_data = db.execute("SELECT nom, type, rarete, HP, DEF, ATT, consumable FROM objet WHERE name = ?", (name,)).fetchone()
+        item_data = db["items"].find_one({"name": name})
         if item_data is None:
             raise ValueError(f"Item inconnu : {name}")
-        return cls.from_dict({
-            "name": item_data[0],
-            "item_type": item_data[1],
-            "rarity": item_data[2],
-            "effect": item_data[3],
-            "consumable": item_data[4]
-        })
+        return cls.from_dict(item_data)
 
     def to_game_item(self, db, item_multiplier: float = 1.0) -> "Equipable | Consumable":
         from game_classes import Consumable, Equipable
@@ -303,29 +297,27 @@ class VagueDB:
 
     @classmethod
     def get_wave(cls, db, vague_bornee: int) -> Dict[str, Any]:
-        wave = db.execute("SELECT start_vague, end_vague FROM vague WHERE start_vague <= ? AND end_vague >= ?", (vague_bornee, vague_bornee)).fetchone()
+        wave = db["vagues"].find_one({"start_number": {"$lte": vague_bornee},
+                                      "end_number": {"$gte": vague_bornee}})
         if wave is None:
             raise ValueError(f"Aucune vague trouvée pour le numéro {vague_bornee}")
-        return {
-            "start_number": wave[0],
-            "end_number": wave[1],
-        }
+        return wave
 
     @classmethod
     def get_enemies(cls, db, vague_bornee: int, lap: int) -> List["Enemy"]:
         wave = cls.get_wave(db, vague_bornee)
         difficulty = Difficulty.get_difficulty(db, lap)
         possible_monsters = [MonsterDB.from_dict(db, mon)
-                             for mon in wave.get("monstre", [])]
+                             for mon in wave.get("monsters", [])]
         return [mon.to_enemy(db, difficulty) for mon in possible_monsters]
 
     @classmethod
     def _get_max_wave(cls, db) -> int:
-        max_wave_record = db.execute("SELECT end_vague FROM vague ORDER BY end_vague DESC LIMIT 1").fetchone()
+        max_wave_record = db["vagues"].find_one(sort=[("end_number", -1)])
         if max_wave_record is None:
             raise ValueError(
                 "Impossible de déterminer le nombre maximum de vagues")
-        return max_wave_record[0]
+        return max_wave_record.get("end_number", 1)
 
 
 @dataclass
@@ -357,20 +349,14 @@ class Difficulty:
 
     @classmethod
     def get_difficulty(cls, db, lap: int) -> "Difficulty":
-        diff_record = db.execute("SELECT lap, multi_hp, multi_att, multi_def, multi_drop FROM difficulte WHERE lap = ?", (lap,)).fetchone()
+        diff_record = db["difficulty"].find_one({"lap": lap})
         if diff_record is None:
             # Au-delà du dernier lap défini, on garde la difficulté maximale
-            diff_record = db.execute("SELECT lap, multi_hp, multi_att, multi_def, multi_drop FROM difficulte ORDER BY lap DESC LIMIT 1").fetchone()
+            diff_record = db["difficulty"].find_one(sort=[("lap", -1)])
         if diff_record is None:
             raise ValueError(
                 f"Impossible de trouver la difficulté pour le LAP {lap}")
-        return cls.from_dict({
-            "lap": diff_record[0],
-            "health_multiplier": diff_record[1],
-            "attack_multiplier": diff_record[2],
-            "defense_multiplier": diff_record[3],
-            "item_multiplier": diff_record[4]
-        })
+        return cls.from_dict(diff_record)
 
 
 @dataclass
